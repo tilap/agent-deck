@@ -3,7 +3,7 @@ import { LOCAL_PLUGINS_FILE, PLUGINS_FILE, localPluginsPath, pluginsPath } from 
 import { normalizeRequest } from "./sources/spec.mjs";
 
 /**
- * ai-plugin.json — what to install. Same role as package.json dependencies.
+ * agent-deck.json — what to install. Same role as package.json dependencies.
  *   { "plugins": [Request, …], "hosts": { "claude": "native", "cursor": "copy" }, "agentsMd": true }
  *
  * @typedef {import("./sources/spec.mjs").Request} Request
@@ -100,7 +100,7 @@ export function parseLinkSpec(spec) {
   return { checkout: spec, name: undefined };
 }
 
-// --- ai-plugin.local.json: gitignored links to working trees ---------------
+// --- agent-deck.local.json: gitignored links to working trees ---------------
 
 export function emptyLocalPlugins() {
   return { plugins: [] };

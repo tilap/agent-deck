@@ -17,12 +17,12 @@ const lockEntry = (id) => ({
 
 function project() {
   return writeTree(tmp("deck-proj-"), {
-    "ai-plugin.json": { plugins: [{ id: "base-a", source: "github:a/b" }], agentsMd: false },
-    "ai-plugin.lock.json": { lockfileVersion: 1, writeAgentsMd: true, plugins: [lockEntry("base-a")] },
-    ".ai/profiles/builder/ai-plugin.json": { plugins: [{ id: "prof-b", source: "github:a/b" }] },
-    ".ai/profiles/builder/ai-plugin.lock.json": { lockfileVersion: 1, writeAgentsMd: true, plugins: [lockEntry("prof-b")] },
-    ".ai/profiles/tester/ai-plugin.json": { plugins: [] },
-    ".ai/profiles/notes/readme.md": "not a profile\n",
+    "agent-deck.json": { plugins: [{ id: "base-a", source: "github:a/b" }], agentsMd: false },
+    "agent-deck.lock.json": { lockfileVersion: 1, writeAgentsMd: true, plugins: [lockEntry("base-a")] },
+    ".ai/agent-deck/profiles/builder/agent-deck.json": { plugins: [{ id: "prof-b", source: "github:a/b" }] },
+    ".ai/agent-deck/profiles/builder/agent-deck.lock.json": { lockfileVersion: 1, writeAgentsMd: true, plugins: [lockEntry("prof-b")] },
+    ".ai/agent-deck/profiles/tester/agent-deck.json": { plugins: [] },
+    ".ai/agent-deck/profiles/notes/readme.md": "not a profile\n",
   });
 }
 
@@ -32,21 +32,21 @@ test("the base alone, then base + active profile, merged and split back", () => 
   assert.equal(loadProject(root).profile, null);
   assert.deepEqual(loadProject(root).doc.plugins.map((p) => p.id), ["base-a"]);
 
-  fs.symlinkSync("profiles/builder", path.join(root, ".ai/current"));
+  fs.symlinkSync("profiles/builder", path.join(root, ".ai/agent-deck/current"));
   const merged = loadProject(root);
   assert.equal(activeProfile(root), "builder");
   assert.deepEqual(merged.doc.plugins.map((p) => p.id), ["base-a", "prof-b"]);
   assert.deepEqual(merged.lock.plugins.map((p) => p.id), ["base-a", "prof-b"]);
-  assert.equal(merged.lock.writeAgentsMd, false, "agentsMd comes from the base ai-plugin.json");
+  assert.equal(merged.lock.writeAgentsMd, false, "agentsMd comes from the base agent-deck.json");
 
   merged.saveLock({ ...merged.lock, plugins: [lockEntry("base-a"), lockEntry("prof-b")] });
-  assert.deepEqual(readJson(path.join(root, "ai-plugin.lock.json")).plugins.map((p) => p.id), ["base-a"]);
-  assert.deepEqual(readJson(path.join(root, ".ai/profiles/builder/ai-plugin.lock.json")).plugins.map((p) => p.id), ["prof-b"]);
+  assert.deepEqual(readJson(path.join(root, "agent-deck.lock.json")).plugins.map((p) => p.id), ["base-a"]);
+  assert.deepEqual(readJson(path.join(root, ".ai/agent-deck/profiles/builder/agent-deck.lock.json")).plugins.map((p) => p.id), ["prof-b"]);
 });
 
 test("an id in both the base and the profile is refused", () => {
   const root = project();
-  writeTree(root, { ".ai/profiles/builder/ai-plugin.json": { plugins: [{ id: "base-a", source: "npm:x" }] } });
+  writeTree(root, { ".ai/agent-deck/profiles/builder/agent-deck.json": { plugins: [{ id: "base-a", source: "npm:x" }] } });
   assert.throws(() => loadProject(root, { profile: "builder" }), /requested by both/);
 });
 
@@ -58,7 +58,7 @@ test("profile use and off wire the prompt for Claude and Cursor, and only that",
 
   useProfile(root, "builder");
   useProfile(root, "builder");
-  assert.equal(fs.readlinkSync(path.join(root, ".ai/current")), "profiles/builder");
+  assert.equal(fs.readlinkSync(path.join(root, ".ai/agent-deck/current")), "profiles/builder");
   assert.equal(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), `# Rules\n\n${IMPORT_LINE}\n`);
   assert.match(fs.readFileSync(path.join(root, CURSOR_RULE), "utf8"), /alwaysApply: true[\s\S]*You are the builder agent/);
   assert.equal(fs.readFileSync(path.join(root, ".gitignore"), "utf8"), "node_modules\n", "agent-deck install owns .gitignore, not profile use");

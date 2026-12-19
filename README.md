@@ -19,7 +19,7 @@ agent-deck moves the agent side out of your code:
 
 - **Capabilities live in plugin marketplaces**, as ordinary git repositories, npm
   packages, archives or local folders, versioned and reviewed on their own.
-- **A project only states what it wants** in `ai-plugin.json`, the way `package.json`
+- **A project only states what it wants** in `agent-deck.json`, the way `package.json`
   lists dependencies.
 - **A lockfile pins what it got**: commit, version, content digest. `--frozen` refuses
   anything that does not match, so CI and teammates run the same agents.
@@ -48,9 +48,9 @@ agent-deck add ./plugins/my-plugin
 ```
 
 `init` wires `.gitignore`, `AGENTS.md` and `CLAUDE.md`. `add` writes the request to
-`ai-plugin.json`, pins it in `ai-plugin.lock.json` and installs it for Claude Code and
-Cursor. Commit both files; `.ai/installed/` stays on the machine and comes back with
-`agent-deck install`.
+`agent-deck.json`, pins it in `agent-deck.lock.json` and installs it for Claude Code and
+Cursor. Commit both files; `.ai/agent-deck/installed/` stays on the machine and comes back
+with `agent-deck install`.
 
 On another machine, or in CI:
 
@@ -80,14 +80,14 @@ pick it up. See [Profiles](#profiles).
 
 ## How it maps to npm
 
-| npm                 | agent-deck                                                          | Commit |
-| ------------------- | ------------------------------------------------------------------- | ------ |
-| `package.json`      | `ai-plugin.json` — what you ask for                                 | yes    |
-| `package-lock.json` | `ai-plugin.lock.json` — commits, versions, digests, contents        | yes    |
-| `node_modules/`     | `.ai/installed/plugins/<id>/` — each plugin, normalized             | no     |
-| —                   | `.ai/installed/state.json` — what agent-deck wrote on this machine  | no     |
-| —                   | `.ai/profiles/<name>/` — agent profiles (see [Profiles](#profiles)) | yes    |
-| —                   | `ai-plugin.local.json` — links to working trees                     | no     |
+| npm                 | agent-deck                                                                     | Commit |
+| ------------------- | ------------------------------------------------------------------------------ | ------ |
+| `package.json`      | `agent-deck.json` — what you ask for                                           | yes    |
+| `package-lock.json` | `agent-deck.lock.json` — commits, versions, digests, contents                  | yes    |
+| `node_modules/`     | `.ai/agent-deck/installed/plugins/<id>/` — each plugin, normalized             | no     |
+| —                   | `.ai/agent-deck/installed/state.json` — what agent-deck wrote on this machine  | no     |
+| —                   | `.ai/agent-deck/profiles/<name>/` — agent profiles (see [Profiles](#profiles)) | yes    |
+| —                   | `agent-deck.local.json` — links to working trees                               | no     |
 
 ## Commands
 
@@ -105,19 +105,19 @@ agent-deck profile new|use|off|list [<name>]
 agent-deck materialize --out <dir> [--profile <name>] [--json]
 ```
 
-| Command       | Effect                                                                                                                                                                                                               |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `init`        | Wire agent-deck into the project: see [Set up a project](#set-up-a-project)                                                                                                                                          |
-| `add`         | Resolve, install, and lock. The request is written only if that succeeds. Creates `ai-plugin.json` if needed                                                                                                         |
-| `remove`      | Drop the request, its normalized tree, its installed files, and its lock entry                                                                                                                                       |
-| `install`     | Make the project match the base and the active profile, pinned by the locks. `--frozen` for CI                                                                                                                       |
-| `update`      | Resolve refs again (all, or the ids given) and rewrite the lock                                                                                                                                                      |
-| `status`      | Active profile, every request (`[base]`, `[profile x]`, `[link]`) and its lock pin, and every mismatch between request, lock, `.ai/installed/`, hosts, and `.gitignore`. Never touches the network. Exit 1 on errors |
-| `outdated`    | Lock pins vs what each ref or range points to now, and newer release tags. Exit 1 when behind                                                                                                                        |
-| `link`        | Install a local folder (a git checkout, uncommitted files included, or any folder of skills). Not locked                                                                                                             |
-| `unlink`      | Drop the link; reinstall the committed request if there is one                                                                                                                                                       |
-| `profile`     | Agent profiles: see [Profiles](#profiles)                                                                                                                                                                            |
-| `materialize` | Build the base and one profile into a folder, for a tool that launches agents: see [Materialize](#materialize)                                                                                                       |
+| Command       | Effect                                                                                                                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init`        | Wire agent-deck into the project: see [Set up a project](#set-up-a-project)                                                                                                                                                     |
+| `add`         | Resolve, install, and lock. The request is written only if that succeeds. Creates `agent-deck.json` if needed                                                                                                                   |
+| `remove`      | Drop the request, its normalized tree, its installed files, and its lock entry                                                                                                                                                  |
+| `install`     | Make the project match the base and the active profile, pinned by the locks. `--frozen` for CI                                                                                                                                  |
+| `update`      | Resolve refs again (all, or the ids given) and rewrite the lock                                                                                                                                                                 |
+| `status`      | Active profile, every request (`[base]`, `[profile x]`, `[link]`) and its lock pin, and every mismatch between request, lock, `.ai/agent-deck/installed/`, hosts, and `.gitignore`. Never touches the network. Exit 1 on errors |
+| `outdated`    | Lock pins vs what each ref or range points to now, and newer release tags. Exit 1 when behind                                                                                                                                   |
+| `link`        | Install a local folder (a git checkout, uncommitted files included, or any folder of skills). Not locked                                                                                                                        |
+| `unlink`      | Drop the link; reinstall the committed request if there is one                                                                                                                                                                  |
+| `profile`     | Agent profiles: see [Profiles](#profiles)                                                                                                                                                                                       |
+| `materialize` | Build the base and one profile into a folder, for a tool that launches agents: see [Materialize](#materialize)                                                                                                                  |
 
 Every command takes `-C <dir>` (`--project`), `--force` (let copy mode replace a file agent-deck
 did not write), and `--help`. An option a command does not take is refused.
@@ -132,12 +132,12 @@ agent-deck init                  # once per project; safe to run again
 agent-deck init --commit-copies  # same, but commit the copies in .claude/ and .cursor/
 ```
 
-| File             | `agent-deck init`                                        | Afterwards                                                            |
-| ---------------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
-| `ai-plugin.json` | Created when missing                                     | `agent-deck add` / `remove`                                           |
-| `.gitignore`     | Created when missing; agent-deck's managed block written | `agent-deck install` rewrites the block                               |
-| `AGENTS.md`      | Created when missing                                     | `agent-deck install` rewrites its `## Skills` block                   |
-| `CLAUDE.md`      | Created when missing, or given an `@AGENTS.md` line      | `agent-deck profile use` / `off` add or drop `@.ai/current/prompt.md` |
+| File              | `agent-deck init`                                        | Afterwards                                                                       |
+| ----------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `agent-deck.json` | Created when missing                                     | `agent-deck add` / `remove`                                                      |
+| `.gitignore`      | Created when missing; agent-deck's managed block written | `agent-deck install` rewrites the block                                          |
+| `AGENTS.md`       | Created when missing                                     | `agent-deck install` rewrites its `## Skills` block                              |
+| `CLAUDE.md`       | Created when missing, or given an `@AGENTS.md` line      | `agent-deck profile use` / `off` add or drop `@.ai/agent-deck/current/prompt.md` |
 
 `CLAUDE.md` imports `AGENTS.md`, so Claude Code reads what Cursor reads: write project
 instructions once, in `AGENTS.md`.
@@ -147,9 +147,9 @@ outside it are never touched:
 
 ```
 # >>> @toolmesh/agent-deck (managed: rewritten by agent-deck install)
-.ai/installed/
-.ai/current
-ai-plugin.local.json
+.ai/agent-deck/installed/
+.ai/agent-deck/current
+agent-deck.local.json
 .cursor/rules/agent-deck-profile.mdc
 /.cursor/skills/commit
 …
@@ -159,10 +159,10 @@ ai-plugin.local.json
 Besides the local files, it lists every path copy mode writes in `.claude/` and `.cursor/`
 for every plugin the base **or any profile** pins, read from the committed locks, for every
 host that is not `off`: like `node_modules`, they come back with `agent-deck install`, so the
-repository holds only the intent (`ai-plugin.json`, locks, profiles). The block does not
+repository holds only the intent (`agent-deck.json`, locks, profiles). The block does not
 depend on the active profile or on which CLIs a machine has: `agent-deck profile use` never
 changes `.gitignore`, and adding to or removing from a profile that is not active updates it. `agent-deck init --commit-copies` sets
-`"gitignoreCopies": false` in `ai-plugin.json`: the copies stay out of the block and get
+`"gitignoreCopies": false` in `agent-deck.json`: the copies stay out of the block and get
 committed, so a fresh clone works in Cursor before `agent-deck install`. Shared files agent-deck edits
 (`.mcp.json`, `.cursor/mcp.json`, `AGENTS.md`, `CLAUDE.md`) are never ignored.
 
@@ -174,15 +174,15 @@ A profile is an agent role — builder, tester, reviewer — with its own prompt
 on top of the base every profile gets:
 
 ```
-ai-plugin.json, ai-plugin.lock.json                 the base (committed)
-.ai/profiles/builder/prompt.md                      the builder's prompt (committed)
-.ai/profiles/builder/ai-plugin.json, …lock.json     the builder's plugins (committed)
-.ai/current → profiles/builder                      the active profile (local)
-.ai/installed/                                      installed plugins and state (local)
+agent-deck.json, agent-deck.lock.json                          the base (committed)
+.ai/agent-deck/profiles/builder/prompt.md                      the builder's prompt (committed)
+.ai/agent-deck/profiles/builder/agent-deck.json, …lock.json    the builder's plugins (committed)
+.ai/agent-deck/current → profiles/builder                      the active profile (local)
+.ai/agent-deck/installed/                                      installed plugins and state (local)
 ```
 
 ```bash
-agent-deck profile new builder                         # .ai/profiles/builder/ with prompt.md and an empty request
+agent-deck profile new builder                         # prompt.md and an empty request
 agent-deck add anthropics/skills --skill pdf --profile builder
 agent-deck profile use builder                         # base + builder installed; then a new Claude session / reload Cursor
 agent-deck profile use tester                          # builder's plugins leave, tester's arrive, the base is untouched
@@ -191,12 +191,14 @@ agent-deck profile list                                # * marks the active one
 ```
 
 `agent-deck add --profile x` on a profile that is not active resolves and locks the plugin in
-`.ai/profiles/x/` without installing it. A plugin id belongs to the base or to a profile, not both.
+`.ai/agent-deck/profiles/x/` without installing it. A plugin id belongs to the base or to a
+profile, not both.
 
-The prompt follows `.ai/current`: `profile use` adds `@.ai/current/prompt.md` to
-`CLAUDE.md` once, and writes `.cursor/rules/agent-deck-profile.mdc` (`alwaysApply`) from the
-profile's `prompt.md`. `profile off` removes both. `.ai/current` and the Cursor rule are
-in agent-deck's `.gitignore` block.
+The prompt follows `.ai/agent-deck/current`: `profile use` adds
+`@.ai/agent-deck/current/prompt.md` to `CLAUDE.md` once, and writes
+`.cursor/rules/agent-deck-profile.mdc` (`alwaysApply`) from the profile's `prompt.md`.
+`profile off` removes both. `.ai/agent-deck/current` and the Cursor rule are in agent-deck's
+`.gitignore` block.
 
 ## Materialize
 
@@ -211,7 +213,7 @@ agent-deck materialize --profile builder --out /tmp/agents/builder --json
 ```json
 {
   "profile": "builder",
-  "prompt": "/path/to/project/.ai/profiles/builder/prompt.md",
+  "prompt": "/path/to/project/.ai/agent-deck/profiles/builder/prompt.md",
   "out": "/tmp/agents/builder",
   "plugins": [
     {
@@ -226,9 +228,9 @@ agent-deck materialize --profile builder --out /tmp/agents/builder --json
 
 - Always frozen: a request a lock does not pin, or content that differs from its
   integrity, is refused.
-- `--profile` names the profile; `.ai/current` is not read, so several profiles can be
+- `--profile` names the profile; `.ai/agent-deck/current` is not read, so several profiles can be
   built side by side. Local links are ignored: the output is what is committed.
-- Writes only in `--out`: nothing in `.claude/`, `.cursor/`, the locks, `.ai/installed/`,
+- Writes only in `--out`: nothing in `.claude/`, `.cursor/`, the locks, `.ai/agent-deck/installed/`,
   `.gitignore`, or `AGENTS.md`. A plugin already in `--out` with the locked integrity is
   kept; a folder of a plugin no longer requested is removed.
 
@@ -275,26 +277,26 @@ Inside a fetched source, agent-deck finds the plugin the way Claude Code and Cur
 
 ## What gets installed
 
-Every plugin is first normalized under `.ai/installed/plugins/<id>/`: `skills/`, `agents/`,
+Every plugin is first normalized under `.ai/agent-deck/installed/plugins/<id>/`: `skills/`, `agents/`,
 `commands/`, `rules/`, `hooks/hooks.json`, `mcp.json`, its support files, and generated
 `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and root `plugin.json`. That
 tree loads as is with `claude --plugin-dir` and `cursor-agent --plugin-dir`.
-`.ai/installed/.claude-plugin/marketplace.json` lists every installed plugin as a local
+`.ai/agent-deck/installed/.claude-plugin/marketplace.json` lists every installed plugin as a local
 marketplace.
 
-Then each host is activated. `ai-plugin.json` can set a mode per host:
+Then each host is activated. `agent-deck.json` can set a mode per host:
 
 ```json
 { "plugins": [], "hosts": { "claude": "native", "cursor": "copy" } }
 ```
 
-| Mode     | Claude Code                                                                         | Cursor                              |
-| -------- | ----------------------------------------------------------------------------------- | ----------------------------------- |
-| `native` | default — `.ai/installed/` is a local marketplace; each plugin is installed from it | not supported, falls back to `copy` |
-| `copy`   | vendor components into `.claude/`, `.mcp.json`                                      | default — vendor into `.cursor/`    |
-| `off`    | nothing for that host                                                               | nothing for that host               |
+| Mode     | Claude Code                                                                                    | Cursor                              |
+| -------- | ---------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `native` | default — `.ai/agent-deck/installed/` is a local marketplace; each plugin is installed from it | not supported, falls back to `copy` |
+| `copy`   | vendor components into `.claude/`, `.mcp.json`                                                 | default — vendor into `.cursor/`    |
+| `off`    | nothing for that host                                                                          | nothing for that host               |
 
-**Native (Claude Code).** agent-deck runs `claude plugin marketplace add <project>/.ai/installed --scope
+**Native (Claude Code).** agent-deck runs `claude plugin marketplace add <project>/.ai/agent-deck/installed --scope
 local`, then `claude plugin install <id>@<marketplace> --scope local` for each plugin (and
 `plugin uninstall` when it goes). An installed plugin needs no further call: Claude reads
 its tree, so hooks, commands, agents, MCP servers, and `${CLAUDE_PLUGIN_ROOT}` work as the plugin
@@ -308,7 +310,7 @@ plugin is installed from it. A project installed by 0.1.1 or earlier, which used
 is moved to the new name by the next `agent-deck install`.
 
 **Cursor.** `cursor-agent` ignores plugin paths returned by a `workspaceOpen` hook, so Cursor uses copy mode. Agent runners can still pass
-`.ai/installed/plugins/<id>` to `cursor-agent --plugin-dir`.
+`.ai/agent-deck/installed/plugins/<id>` to `cursor-agent --plugin-dir`.
 
 Copy mode writes:
 
@@ -331,7 +333,7 @@ Optional `skills/<name>/DEFAULT_USAGE.md` is not copied. Its body is stored in t
 as `agentsSnippets` and, when `AGENTS.md` exists and `writeAgentsMd` is true, written to
 a marked `## Skills` block. `agent-deck install` never creates `AGENTS.md`; `agent-deck init` does.
 
-## ai-plugin.json
+## agent-deck.json
 
 Settings: `"hosts"` (see above), `"agentsMd": false` to leave `AGENTS.md` alone (the
 lock mirrors it as `writeAgentsMd`), and `"gitignoreCopies": false` to commit the copies
@@ -356,7 +358,7 @@ lock mirrors it as `writeAgentsMd`), and `"gitignoreCopies": false` to commit th
 }
 ```
 
-## ai-plugin.lock.json
+## agent-deck.lock.json
 
 Format 1, committed. One entry per id: the request, what it resolved to, the integrity of
 the normalized tree, its components, and its `AGENTS.md` snippets. Nothing in it depends
@@ -407,7 +409,7 @@ requests, and a normalized tree whose integrity differs — use it in CI.
 ## Developing a plugin
 
 `link` installs a local folder — a git checkout (uncommitted files included, `.gitignore`
-respected) or any directory of skills — without touching `ai-plugin.json` or the lock. The link lives in `ai-plugin.local.json` and replaces a
+respected) or any directory of skills — without touching `agent-deck.json` or the lock. The link lives in `agent-deck.local.json` and replaces a
 committed request with the same id.
 
 ```bash

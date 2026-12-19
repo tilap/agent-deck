@@ -5,8 +5,8 @@ import { CURRENT_LINK, PROFILES_DIR, isValidProfileName, profileDir } from "./pr
 
 /**
  * The prompt side of a profile. The plugins are agent-deck's usual install; the
- * prompt is wired once and follows the .ai/current link:
- *   Claude Code  CLAUDE.md imports @.ai/current/prompt.md
+ * prompt is wired once and follows the .ai/agent-deck/current link:
+ *   Claude Code  CLAUDE.md imports @.ai/agent-deck/current/prompt.md
  *   Cursor       .cursor/rules/agent-deck-profile.mdc (alwaysApply) holds a copy of prompt.md
  * Both are local files, listed in agent-deck's .gitignore block.
  */
@@ -26,7 +26,7 @@ export function createProfile(projectRoot, name) {
   return dir;
 }
 
-/** Point .ai/current at a profile and wire its prompt for both hosts. */
+/** Point .ai/agent-deck/current at a profile and wire its prompt for both hosts. */
 export function useProfile(projectRoot, name) {
   const link = path.join(projectRoot, CURRENT_LINK);
   fs.rmSync(link, { force: true });

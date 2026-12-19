@@ -4,7 +4,7 @@ import path from "node:path";
 import { INSTALLED_DIR, marketplaceName, pluginRel } from "./paths.mjs";
 
 /**
- * Write a located plugin to `.ai/installed/plugins/<id>/` in the layout both hosts read
+ * Write a located plugin to `.ai/agent-deck/installed/plugins/<id>/` in the layout both hosts read
  * without help: skills/, agents/, commands/, rules/, hooks/hooks.json, mcp.json,
  * the plugin's support files, and freshly generated manifests.
  *
@@ -167,7 +167,7 @@ export function treeIntegrity(dir) {
   return `sha256-${hash.digest("hex")}`;
 }
 
-/** `.ai/installed/.claude-plugin/marketplace.json`: the local marketplace Claude installs from. */
+/** `.ai/agent-deck/installed/.claude-plugin/marketplace.json`: the local marketplace Claude installs from. */
 export function writeMarketplace(projectRoot, ids) {
   const file = path.join(projectRoot, INSTALLED_DIR, ".claude-plugin", "marketplace.json");
   writeJson(file, {

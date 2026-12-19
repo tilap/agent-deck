@@ -4,9 +4,9 @@ import path from "node:path";
 import { INSTALLED_DIR, marketplaceName } from "../paths.mjs";
 
 /**
- * Native mode for Claude Code: `.ai/installed/` is a local marketplace registered at
+ * Native mode for Claude Code: `.ai/agent-deck/installed/` is a local marketplace registered at
  * local scope, and each plugin is installed from it. Claude then reads
- * `.ai/installed/plugins/<id>/` in place, with hooks, commands, MCP, and
+ * `.ai/agent-deck/installed/plugins/<id>/` in place, with hooks, commands, MCP, and
  * `${CLAUDE_PLUGIN_ROOT}` handled by Claude itself.
  *
  * Writing `.claude/settings.local.json` by hand is not enough: the install is
@@ -60,7 +60,7 @@ function localSettings(projectRoot) {
 }
 
 /**
- * Register `.ai/installed/` as the project's marketplace at local scope. A directory
+ * Register `.ai/agent-deck/installed/` as the project's marketplace at local scope. A directory
  * marketplace is read in place: a plugin added to its catalog installs without
  * `marketplace update`.
  */
@@ -94,7 +94,7 @@ function dropLegacyMarketplace(bin, projectRoot, installedDir) {
  * @param {string} name plugin manifest name (see materialize.pluginName)
  */
 export function nativeInstall(bin, projectRoot, name) {
-  // Already installed: Claude reads .ai/installed/plugins/<id> in place, so new content needs no call.
+  // Already installed: Claude reads .ai/agent-deck/installed/plugins/<id> in place, so new content needs no call.
   if (isEnabled(projectRoot, name)) return;
   ensureMarketplace(bin, projectRoot);
   const id = `${name}@${marketplaceName(projectRoot)}`;

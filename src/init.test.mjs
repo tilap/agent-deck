@@ -11,15 +11,15 @@ const read = (root, rel) => fs.readFileSync(path.join(root, rel), "utf8");
 test("init sets up an empty folder, then has nothing left to do", () => {
   const root = tmp();
   assert.deepEqual(initProject(root), [
-    "created ai-plugin.json",
+    "created agent-deck.json",
     "created .gitignore with agent-deck's block",
     "created AGENTS.md",
     "created CLAUDE.md (imports @AGENTS.md)",
   ]);
-  assert.deepEqual(readJson(path.join(root, "ai-plugin.json")), { plugins: [] });
+  assert.deepEqual(readJson(path.join(root, "agent-deck.json")), { plugins: [] });
   assert.equal(read(root, "CLAUDE.md"), "@AGENTS.md\n");
   assert.equal(read(root, "AGENTS.md"), "# Agents\n");
-  assert.ok(readBlock(root).includes(".ai/installed/"));
+  assert.ok(readBlock(root).includes(".ai/agent-deck/installed/"));
   assert.deepEqual(initProject(root), []);
 });
 
@@ -28,25 +28,25 @@ test("init keeps existing files and only adds what is missing", () => {
     ".gitignore": "node_modules\n",
     "AGENTS.md": "# Mine\n",
     "CLAUDE.md": "# Rules\n",
-    "ai-plugin.json": { plugins: [], agentsMd: false },
+    "agent-deck.json": { plugins: [], agentsMd: false },
   });
   assert.deepEqual(initProject(root), ["wrote agent-deck's block in .gitignore", "added @AGENTS.md to CLAUDE.md"]);
   assert.equal(read(root, "AGENTS.md"), "# Mine\n");
   assert.equal(read(root, "CLAUDE.md"), "# Rules\n\n@AGENTS.md\n");
   assert.ok(read(root, ".gitignore").startsWith("node_modules\n\n# >>> @toolmesh/agent-deck"));
-  assert.equal(readJson(path.join(root, "ai-plugin.json")).agentsMd, false);
+  assert.equal(readJson(path.join(root, "agent-deck.json")).agentsMd, false);
 });
 
 test("--commit-copies records the choice and keeps copies out of the block", () => {
   const root = writeTree(tmp(), {
-    ".ai/installed/state.json": { version: 1, plugins: { kit: { paths: [".cursor/skills/commit"], mcpKeys: {} } } },
+    ".ai/agent-deck/installed/state.json": { version: 1, plugins: { kit: { paths: [".cursor/skills/commit"], mcpKeys: {} } } },
   });
   initProject(root);
   assert.ok(readBlock(root).includes("/.cursor/skills/commit"));
   assert.deepEqual(initProject(root, { commitCopies: true }), [
-    'set "gitignoreCopies": false in ai-plugin.json (copies in .claude/ and .cursor/ are committed)',
+    'set "gitignoreCopies": false in agent-deck.json (copies in .claude/ and .cursor/ are committed)',
     "wrote agent-deck's block in .gitignore",
   ]);
-  assert.equal(readJson(path.join(root, "ai-plugin.json")).gitignoreCopies, false);
+  assert.equal(readJson(path.join(root, "agent-deck.json")).gitignoreCopies, false);
   assert.ok(!readBlock(root).includes("/.cursor/skills/commit"));
 });

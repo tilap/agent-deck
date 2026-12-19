@@ -38,7 +38,7 @@ test("a fresh install is healthy, with warnings for inactive hooks", async () =>
 
 test("reports a hand-edited plugin tree and missing installed files", async () => {
   const root = await installed();
-  fs.appendFileSync(path.join(root, ".ai/installed/plugins/demo/skills/hello/SKILL.md"), "edit\n");
+  fs.appendFileSync(path.join(root, ".ai/agent-deck/installed/plugins/demo/skills/hello/SKILL.md"), "edit\n");
   fs.rmSync(path.join(root, ".cursor/skills/hello"), { recursive: true });
   const errors = levels(doctor(root), "error");
   assert.ok(errors.some((m) => m.includes("differs from the lock")));
@@ -59,7 +59,7 @@ test("reports a request changed since the lock, an unrequested lock entry, and a
 
 test("checks .gitignore and native plugins against the claude CLI", async () => {
   const root = await installed();
-  fs.appendFileSync(path.join(root, ".gitignore"), "ai-plugin.lock.json\n");
+  fs.appendFileSync(path.join(root, ".gitignore"), "agent-deck.lock.json\n");
   const state = readState(root);
   state.plugins.demo.native = ["claude"];
   writeState(root, state);
@@ -72,6 +72,6 @@ test("checks .gitignore and native plugins against the claude CLI", async () => 
   assert.ok(levels(findings, "error").some((m) => m.includes("does not list demo@agent-deck-")));
 });
 
-test("without ai-plugin.json there is one clear error", () => {
-  assert.deepEqual(doctor(tmp()), [{ level: "error", message: "No ai-plugin.json. Run agent-deck add <source>." }]);
+test("without agent-deck.json there is one clear error", () => {
+  assert.deepEqual(doctor(tmp()), [{ level: "error", message: "No agent-deck.json. Run agent-deck add <source>." }]);
 });
