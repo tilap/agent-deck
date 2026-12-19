@@ -44,7 +44,7 @@ test("profiles: add to the base and to profiles, switch, and turn off", () => {
   assert.equal(lockedOnly.code, 0, lockedOnly.err);
   assert.match(lockedOnly.out, /not active/);
   assert.ok(!has(root, ".claude/skills/pdf"), "an inactive profile is locked, not installed");
-  assert.ok(readJson(path.join(root, ".ai/profiles/builder/ai-plugin.lock.json")).plugins[0].resolved.sha);
+  assert.ok(readJson(path.join(root, ".ai/agent-deck/profiles/builder/agent-deck.lock.json")).plugins[0].resolved.sha);
   assert.equal(runCli(root, "add", src("test-kit"), "--profile", "tester").code, 0);
 
   const use = runCli(root, "profile", "use", "builder");
@@ -56,7 +56,8 @@ test("profiles: add to the base and to profiles, switch, and turn off", () => {
   assert.equal(swap.code, 0, swap.err);
   assert.match(swap.out, /- build-kit \(no longer requested\)/);
   assert.ok(has(root, ".cursor/skills/e2e") && !has(root, ".cursor/skills/pdf") && has(root, ".cursor/skills/commit"));
-  assert.deepEqual(readJson(path.join(root, "ai-plugin.lock.json")).plugins.map((p) => p.id), ["base-kit"]);
+  assert.deepEqual(readJson(path.join(root, "agent-deck.lock.json")).plugins.map((p) => p.id), ["base-kit"]);
+  assert.deepEqual(fs.readdirSync(path.join(root, ".ai")), ["agent-deck"], ".ai/ is shared with other tools");
 
   const st = runCli(root, "status");
   assert.equal(st.code, 0, st.out);
@@ -66,7 +67,7 @@ test("profiles: add to the base and to profiles, switch, and turn off", () => {
 
   assert.equal(runCli(root, "profile", "off").code, 0);
   assert.ok(!has(root, ".cursor/skills/e2e") && has(root, ".cursor/skills/commit"));
-  assert.ok(!has(root, ".ai/current"));
+  assert.ok(!has(root, ".ai/agent-deck/current"));
 });
 
 test("options a command does not take are refused", () => {
@@ -144,7 +145,7 @@ test("materialize builds the base and one profile into a folder, and nothing els
   assert.equal(r.code, 0, r.err);
   const result = JSON.parse(r.out);
   assert.equal(result.profile, "builder");
-  assert.equal(result.prompt, path.join(root, ".ai/profiles/builder/prompt.md"));
+  assert.equal(result.prompt, path.join(root, ".ai/agent-deck/profiles/builder/prompt.md"));
   assert.deepEqual(result.plugins.map((p) => p.id), ["base-kit", "build-kit"]);
   for (const p of result.plugins) {
     assert.equal(p.path, path.join(out, p.id));
@@ -154,7 +155,7 @@ test("materialize builds the base and one profile into a folder, and nothing els
   }
   assert.deepEqual(result.plugins[1].components.skills, ["pdf"]);
   assert.equal(snapshot(root), before, "the project is not touched");
-  assert.ok(!has(root, ".ai/current"));
+  assert.ok(!has(root, ".ai/agent-deck/current"));
 
   const again = runCli(root, "materialize", "--profile", "builder", "--out", out);
   assert.match(again.out, /base-kit {2}\(up to date\)[\s\S]*build-kit {2}\(up to date\)/);

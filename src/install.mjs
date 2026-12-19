@@ -16,7 +16,7 @@ import { descriptorFor, normalizeRequest, sameRequest } from "./sources/spec.mjs
 import { readState, writeState } from "./state.mjs";
 
 /**
- * One request → fetched, located, normalized under .ai/installed/plugins/<id>, and
+ * One request → fetched, located, normalized under .ai/agent-deck/installed/plugins/<id>, and
  * activated for each host. The lock pins what was resolved; the state records
  * what was written on this machine.
  *
@@ -24,7 +24,7 @@ import { readState, writeState } from "./state.mjs";
  * @typedef {import("./lockfile.mjs").LockEntry} LockEntry
  */
 
-/** Claude loads `.ai/installed/` natively; cursor-agent ignores plugin paths from hooks, so Cursor copies. */
+/** Claude loads `.ai/agent-deck/installed/` natively; cursor-agent ignores plugin paths from hooks, so Cursor copies. */
 const DEFAULT_HOSTS = { claude: "native", cursor: "copy" };
 
 export function hostModes(doc) {
@@ -169,7 +169,7 @@ function deactivate(projectRoot, id, state) {
 
 /**
  * The copies agent-deck's .gitignore block lists (see `copiesToIgnore`), unless
- * ai-plugin.json says `"gitignoreCopies": false` (the project commits them).
+ * agent-deck.json says `"gitignoreCopies": false` (the project commits them).
  */
 function gitignoredCopies(projectRoot, state) {
   let doc = null;
@@ -253,7 +253,7 @@ export function uninstallOne(projectRoot, id, lock, { keepFiles = false, saveLoc
 }
 
 /**
- * Make the project match ai-plugin.json (+ local links), pinned by the lock.
+ * Make the project match agent-deck.json (+ local links), pinned by the lock.
  *   frozen: refuse any request the lock does not pin, and any drift.
  *   update: ignore pins (all, or the ids given) and resolve again.
  */
@@ -273,7 +273,7 @@ export async function installAll(projectRoot, doc, lock, options = {}) {
     }
     const extra = current.plugins.filter((p) => !wanted.has(p.id));
     if (extra.length > 0) {
-      throw new Error(`--frozen: the lock has ${extra.map((p) => p.id).join(", ")}, which ai-plugin.json no longer requests.`);
+      throw new Error(`--frozen: the lock has ${extra.map((p) => p.id).join(", ")}, which agent-deck.json no longer requests.`);
     }
   }
 

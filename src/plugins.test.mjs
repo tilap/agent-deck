@@ -41,10 +41,10 @@ test("hosts modes are validated and duplicate ids refused", () => {
   );
 });
 
-test("ai-plugin.json never stores a local path", () => {
+test("agent-deck.json never stores a local path", () => {
   const root = tmp();
   writePlugins(root, { plugins: [{ id: "a", source: "github:a/b", from: "/abs" }] });
-  assert.equal(readJson(path.join(root, "ai-plugin.json")).plugins[0].from, undefined);
+  assert.equal(readJson(path.join(root, "agent-deck.json")).plugins[0].from, undefined);
 });
 
 test("parseLinkSpec splits a plugin name after the last path segment", () => {

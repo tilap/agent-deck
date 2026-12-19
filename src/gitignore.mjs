@@ -28,7 +28,7 @@ export const LOCAL_ENTRIES = [`${INSTALLED_DIR}/`, CURRENT_LINK_PATH, LOCAL_PLUG
  * Nothing when the project commits its copies.
  * @param {string} projectRoot
  * @param {import("./state.mjs").State} state
- * @param {{ gitignoreCopies?: boolean } | null} doc the base ai-plugin.json
+ * @param {{ gitignoreCopies?: boolean } | null} doc the base agent-deck.json
  * @param {Record<string, string>} modes declared host modes (see hostModes)
  * @returns {string[]}
  */

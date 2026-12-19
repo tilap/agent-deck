@@ -1,5 +1,5 @@
 /**
- * Request model shared by ai-plugin.json, ai-plugin.local.json and the lock.
+ * Request model shared by agent-deck.json, agent-deck.local.json and the lock.
  *
  * A request says what to install, not what was installed:
  *   { id, source, plugin?, skills?, path?, ref?, version?, sha256? }

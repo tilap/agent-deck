@@ -60,11 +60,12 @@ Advanced options:
   link      --id <id>  --path <dir>  --no-install
 
 Files:
-  ai-plugin.json, ai-plugin.lock.json                    the base: what every profile gets (commit)
-  .ai/profiles/<name>/prompt.md, ai-plugin.json, lock    a profile, added on top when active (commit)
-  .ai/current, .ai/installed/, ai-plugin.local.json      local only
+  agent-deck.json, agent-deck.lock.json    the base: what every profile gets (commit)
+  .ai/agent-deck/profiles/<name>/          a profile (prompt.md, agent-deck.json, lock),
+                                           added on top when active (commit)
+  .ai/agent-deck/current, .ai/agent-deck/installed/, agent-deck.local.json    local only
 
-Settings in ai-plugin.json:
+Settings in agent-deck.json:
   "hosts": { "claude": "native" | "copy" | "off", "cursor": "copy" | "off" }
   "agentsMd": false          do not write the Skills block in AGENTS.md
   "gitignoreCopies": false   commit the copies in .claude/ and .cursor/ (agent-deck init --commit-copies)
@@ -162,7 +163,7 @@ function printResult({ entry, warnings = [], linked, skipped }) {
   for (const warning of warnings) console.log(`    ! ${warning}`);
 }
 
-/** The folder whose ai-plugin.json a command edits: the base, or a profile. */
+/** The folder whose agent-deck.json a command edits: the base, or a profile. */
 function targetDir(root, profile) {
   if (!profile) return root;
   const dir = profileDir(root, profile);

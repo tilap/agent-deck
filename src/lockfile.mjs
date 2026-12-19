@@ -3,11 +3,11 @@ import { LOCK_FILE, lockPath } from "./paths.mjs";
 import { normalizeRequest } from "./sources/spec.mjs";
 
 /**
- * ai-plugin.lock.json — committed, like package-lock.json.
+ * agent-deck.lock.json — committed, like package-lock.json.
  *
  * Each entry pins what a request resolved to (commit SHA, npm version, archive
  * digest), the integrity of the normalized plugin tree, and its components.
- * Nothing machine-specific: what agent-deck wrote on disk lives in .ai/installed/state.json.
+ * Nothing machine-specific: what agent-deck wrote on disk lives in .ai/agent-deck/installed/state.json.
  *
  * @typedef {{ skill: string, body: string }} AgentsSnippet
  * @typedef {import("./sources/fetch.mjs").Resolved} Resolved

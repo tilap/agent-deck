@@ -3,12 +3,12 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-export const PLUGINS_FILE = "ai-plugin.json";
-export const LOCAL_PLUGINS_FILE = "ai-plugin.local.json";
-export const LOCK_FILE = "ai-plugin.lock.json";
+export const PLUGINS_FILE = "agent-deck.json";
+export const LOCAL_PLUGINS_FILE = "agent-deck.local.json";
+export const LOCK_FILE = "agent-deck.lock.json";
 
 /**
- * Name of the local marketplace Claude registers for a project's `.ai/installed/`.
+ * Name of the local marketplace Claude registers for a project's `.ai/agent-deck/installed/`.
  * Claude keeps one directory per marketplace name for the whole user account, so the
  * name carries the project folder and a hash of its path: two projects never share one.
  */
@@ -18,13 +18,13 @@ export function marketplaceName(projectRoot) {
   return `agent-deck-${slug}-${createHash("sha256").update(root).digest("hex").slice(0, 8)}`;
 }
 
-/** Everything AI-tooling in a project lives under .ai/. */
-export const AI_DIR = ".ai";
+/** agent-deck's own directory: .ai/ is shared with other tools. */
+export const DECK_DIR = ".ai/agent-deck";
 /** Like node_modules: one normalized plugin per id, and what agent-deck wrote here. Never committed. */
-export const INSTALLED_DIR = `${AI_DIR}/installed`;
+export const INSTALLED_DIR = `${DECK_DIR}/installed`;
 export const STATE_FILE = `${INSTALLED_DIR}/state.json`;
-/** .ai/current → profiles/<name>: the active profile. */
-export const CURRENT_LINK_PATH = `${AI_DIR}/current`;
+/** .ai/agent-deck/current → profiles/<name>: the active profile. */
+export const CURRENT_LINK_PATH = `${DECK_DIR}/current`;
 /** The active profile's prompt, as a Cursor rule. */
 export const CURSOR_RULE_PATH = ".cursor/rules/agent-deck-profile.mdc";
 

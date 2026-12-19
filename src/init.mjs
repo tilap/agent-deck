@@ -10,10 +10,10 @@ import { readState } from "./state.mjs";
  * Wire agent-deck into a project. Safe to run again: each step only adds what is
  * missing, and the result lists what changed.
  *
- *   ai-plugin.json  created when missing; --commit-copies sets "gitignoreCopies": false
- *   .gitignore      created when missing; agent-deck's managed block written
- *   AGENTS.md       created when missing (agent-deck install fills its Skills block)
- *   CLAUDE.md       created when missing; imports @AGENTS.md so Claude reads what Cursor reads
+ *   agent-deck.json  created when missing; --commit-copies sets "gitignoreCopies": false
+ *   .gitignore       created when missing; agent-deck's managed block written
+ *   AGENTS.md        created when missing (agent-deck install fills its Skills block)
+ *   CLAUDE.md        created when missing; imports @AGENTS.md so Claude reads what Cursor reads
  */
 
 export const AGENTS_IMPORT = "@AGENTS.md";

@@ -14,7 +14,7 @@ test("install never creates .gitignore; init does", () => {
   assert.deepEqual(writeGitignoreBlock(root, { create: true }), { wrote: true, created: true });
   assert.equal(
     read(root),
-    `${BLOCK_START}\n.ai/installed/\n.ai/current\nai-plugin.local.json\n.cursor/rules/agent-deck-profile.mdc\n${BLOCK_END}\n`,
+    `${BLOCK_START}\n.ai/agent-deck/installed/\n.ai/agent-deck/current\nagent-deck.local.json\n.cursor/rules/agent-deck-profile.mdc\n${BLOCK_END}\n`,
   );
 });
 
@@ -36,7 +36,7 @@ test("the block is appended once, then rewritten in place with the copies", () =
 test("status reads the block and a lock the user ignored", () => {
   const root = tmp();
   assert.equal(gitignoreStatus(root), null);
-  fs.writeFileSync(path.join(root, ".gitignore"), "ai-plugin.lock.json\n");
+  fs.writeFileSync(path.join(root, ".gitignore"), "agent-deck.lock.json\n");
   assert.deepEqual(gitignoreStatus(root), { block: false, lockIgnored: true });
   writeGitignoreBlock(root);
   assert.equal(gitignoreStatus(root).block, true);
