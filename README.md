@@ -364,7 +364,7 @@ on the machine.
 
 ```json
 {
-  "lockfileVersion": 3,
+  "lockfileVersion": 1,
   "writeAgentsMd": true,
   "plugins": [
     {
