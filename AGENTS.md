@@ -27,6 +27,7 @@ agents and MCP servers from plugin marketplaces into a project for Claude Code a
 
 - [ ] `npm test` passes
 - [ ] [README.md](README.md) matches the command surface
+- [ ] A breaking change has its steps in [MIGRATION.md](MIGRATION.md)
 
 ## Release procedure
 

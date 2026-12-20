@@ -13,6 +13,7 @@
   },
   "files": [
     "bin/**",
+    "MIGRATION.md",
     "src/**/*.mjs",
     "!src/**/*.test.mjs",
     "!src/testkit.mjs"

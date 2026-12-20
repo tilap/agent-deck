@@ -38,6 +38,8 @@ npm i -g @toolmesh/agent-deck
 npx @toolmesh/agent-deck --help
 ```
 
+A project set up with 0.1.x renames its files first: see [MIGRATION.md](MIGRATION.md).
+
 ## Quick start
 
 ```bash
