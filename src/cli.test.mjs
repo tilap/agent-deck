@@ -129,6 +129,21 @@ test("switching profiles leaves agent-deck's .gitignore block as it was", () => 
   assert.ok(!read().split("\n").includes("/.cursor/skills/e2e"), "a plugin no profile pins any more leaves the block");
 });
 
+test("profiles without a base: turning the profile off removes its plugins", () => {
+  const repo = market();
+  const root = writeTree(tmp("deck-cli-"), { ".gitignore": "node_modules\n" });
+  assert.equal(runCli(root, "profile", "new", "builder").code, 0);
+  assert.equal(runCli(root, "add", `git+${repo.url}@build-kit`, "--profile", "builder").code, 0);
+  assert.equal(runCli(root, "profile", "use", "builder").code, 0);
+  assert.ok(has(root, ".cursor/skills/pdf"));
+
+  const off = runCli(root, "profile", "off");
+  assert.equal(off.code, 0, off.err);
+  assert.ok(!has(root, ".cursor/skills/pdf") && !has(root, ".claude/skills/pdf"));
+  assert.ok(!has(root, "agent-deck.json"), "no base is made up");
+  assert.equal(runCli(root, "install").code, 0);
+});
+
 test("materialize builds the base and one profile into a folder, and nothing else", () => {
   const repo = market();
   const root = writeTree(tmp("deck-cli-"), { ".gitignore": "node_modules\n" });
