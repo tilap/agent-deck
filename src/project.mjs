@@ -21,6 +21,20 @@ export function isValidProfileName(name) {
   return typeof name === "string" && /^[A-Za-z0-9._-]+$/.test(name) && name !== "current" && !name.startsWith(".");
 }
 
+/**
+ * A file only a 0.1.x project still has, or null: its old install, or a request that
+ * was not renamed. Nothing reads them any more, so a command would start over.
+ */
+export function leftoverFrom01(projectRoot) {
+  const has = (rel) => fs.existsSync(path.join(projectRoot, rel));
+  if (has(".ai/installed/state.json")) return ".ai/installed/";
+  if (has("ai-plugin.json") && !has(PLUGINS_FILE)) return "ai-plugin.json";
+  if (!has(".ai/profiles") || has(PROFILES_DIR)) return null;
+  const names = fs.readdirSync(path.join(projectRoot, ".ai/profiles"));
+  const found = names.map((name) => `.ai/profiles/${name}/ai-plugin.json`).find(has);
+  return found ?? null;
+}
+
 /** The active profile, from the .ai/agent-deck/current link, or null. */
 export function activeProfile(projectRoot) {
   const link = path.join(projectRoot, CURRENT_LINK);

@@ -144,6 +144,25 @@ test("profiles without a base: turning the profile off removes its plugins", () 
   assert.equal(runCli(root, "install").code, 0);
 });
 
+test("a 0.1.x project is sent to the migration guide, and nothing is written", () => {
+  const layouts = {
+    "ai-plugin.json": { "ai-plugin.json": { plugins: [] } },
+    ".ai/profiles/builder/ai-plugin.json": { ".ai/profiles/builder/ai-plugin.json": { plugins: [] } },
+    ".ai/installed/": { "agent-deck.json": { plugins: [] }, ".ai/installed/state.json": { version: 1, plugins: {} } },
+  };
+  for (const [found, files] of Object.entries(layouts)) {
+    const root = writeTree(tmp("deck-cli-"), files);
+    const before = snapshot(root);
+    for (const args of [["init"], ["install"], ["status"], ["profile", "new", "builder"]]) {
+      const r = runCli(root, ...args);
+      assert.equal(r.code, 1, `${found}: ${args.join(" ")}`);
+      assert.ok(r.err.startsWith(`${found} is from agent-deck 0.1.x.`), r.err);
+      assert.ok(fs.existsSync(r.err.trim().split("following ")[1]), "the guide it names is shipped");
+    }
+    assert.equal(snapshot(root), before);
+  }
+});
+
 test("materialize builds the base and one profile into a folder, and nothing else", () => {
   const repo = market();
   const root = writeTree(tmp("deck-cli-"), { ".gitignore": "node_modules\n" });

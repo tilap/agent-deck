@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { installAll, installOne, lockOnly, materializeTo, pinFor, refreshGitignore, uninstallOne } from "./install.mjs";
 import { readLockfile, removeLockEntry, upsertLockEntry, writeLockfile } from "./lockfile.mjs";
 import { isOutdated, outdated } from "./outdated.mjs";
@@ -20,7 +21,7 @@ import {
   writePlugins,
 } from "./plugins.mjs";
 import { clearProfile, createProfile, useProfile } from "./profiles.mjs";
-import { PROFILES_DIR, listProfiles, loadProject, profileDir } from "./project.mjs";
+import { PROFILES_DIR, leftoverFrom01, listProfiles, loadProject, profileDir } from "./project.mjs";
 import { defaultId, normalizeRequest, parseAddSpec } from "./sources/spec.mjs";
 import { initProject } from "./init.mjs";
 import { status } from "./status.mjs";
@@ -451,6 +452,11 @@ async function main() {
   if (!(cmd in COMMANDS)) throw new Error(`Unknown command: ${cmd}\n\n${USAGE}`);
   checkFlags(cmd, args);
   const root = args.project;
+  const leftover = leftoverFrom01(root);
+  if (leftover) {
+    const guide = fileURLToPath(new URL("../MIGRATION.md", import.meta.url));
+    throw new Error(`${leftover} is from agent-deck 0.1.x. Migrate the project first, following ${guide}`);
+  }
 
   switch (cmd) {
     case "init": {

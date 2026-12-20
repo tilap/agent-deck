@@ -14,8 +14,8 @@
 | `.ai/current`           | `.ai/agent-deck/current`           |
 
 A project needs this migration when it has `ai-plugin.json`, `.ai/profiles/` or
-`.ai/installed/`. 1.0 does not read the old names: there it answers `No agent-deck.json`.
-Do not run `agent-deck add` or `agent-deck init` at that point; follow these steps.
+`.ai/installed/`. 1.0 does not read the old names: there, every command refuses to run and
+names this file.
 
 Run steps 1 to 3 from the project root in **every clone, worktree and machine** that has
 agent-deck installed: the installed files are local to each one. Commit the result of the
