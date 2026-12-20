@@ -23,7 +23,8 @@ first run; every other one pulls that commit, then runs the steps. If git refuse
 because agent-deck left edits in committed files (`.gitignore`, `AGENTS.md`, `.mcp.json`,
 `.cursor/mcp.json`: a link does that), `git stash` first: step 3 writes those edits again.
 
-A machine that last installed with 0.1.1 or earlier runs
+A machine whose `.claude/settings.local.json` names a marketplace `agent-deck`, with no
+suffix, last installed with 0.1.1 or earlier: it runs
 `npx -y @toolmesh/agent-deck@0.1.2 install` first, while `ai-plugin.json` is still there.
 
 ### 1. Remove the old install
@@ -89,8 +90,17 @@ Dockerfiles, ignore lines outside agent-deck's block, tool configurations, code 
 git grep -nE 'ai-plugin|\.ai/(installed|profiles|current)'
 ```
 
-Then move every pinned version of the CLI to `^1.0.0`: a `0.1.x` range never installs it.
+A `path:` plugin whose files you edit here changes its digest: run `install` again and
+commit the lock.
+
+Then move every pinned version of the CLI to 1.0.0, in the project's own pinning style
+(exact or `^1.0.0`), and update the package manager's lockfile: a `0.1.x` range never
+installs it.
 
 ```bash
 git grep -n '@toolmesh/agent-deck'
 ```
+
+Two things these searches miss: a script or document that calls a globally installed
+`agent-deck` (a 0.1.x one recreates `ai-plugin.json`), and programs outside the repository
+that read its old paths.
