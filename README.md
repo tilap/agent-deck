@@ -38,7 +38,8 @@ npm i -g @toolmesh/agent-deck
 npx @toolmesh/agent-deck --help
 ```
 
-A project set up with 0.1.x renames its files first: see [MIGRATION.md](MIGRATION.md).
+A project set up with 0.1.x renames its files first, and every command refuses to run until
+then: see [MIGRATION.md](MIGRATION.md).
 
 ## Quick start
 
