@@ -175,7 +175,10 @@ function targetDir(root, profile) {
 
 async function install(root, options = {}) {
   const project = loadProject(root);
-  if (!project.exists) throw new Error(`No ${PLUGINS_FILE}. Run agent-deck add <source>.`);
+  // Profiles alone are a project: with none active, install removes what the last one added.
+  if (!project.exists && listProfiles(root).length === 0) {
+    throw new Error(`No ${PLUGINS_FILE}. Run agent-deck add <source>.`);
+  }
   const label = project.profile ? ` (profile ${project.profile})` : "";
   if (project.doc.plugins.length > 0) {
     console.log(`${options.update ? "Updating" : "Installing"} ${project.doc.plugins.length} plugin(s)${label}…`);
